@@ -190,6 +190,24 @@ h2.sec{font-size:18px;margin:18px 0 8px}
 .org .tx{font-size:16px;line-height:1.5}
 .org .src{font-size:12px;color:var(--mute);margin-top:8px}
 .org.mini{padding:8px 12px;margin:4px 0 8px;font-size:14px}
+.o2{background:light-dark(#fdf7f0,#1f1a17);border:1px solid light-dark(#f0e2d3,#3a2f28);border-radius:18px;padding:14px 16px;margin:16px 0}
+.o2 .oh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--red);font-weight:700;margin-bottom:10px}
+.o2 .oh .zh{font-size:34px;line-height:1}.o2 .oh b{font-size:22px}.o2 .oh span:last-child{font-size:19px}
+.o2 .og{display:grid;grid-template-columns:minmax(112px,38%) 1fr;gap:14px;align-items:start}
+.o2 .gr{width:100%;aspect-ratio:1;display:block;background:var(--bg);border:1.5px solid light-dark(#e8cfc0,#5a463b)}
+.o2 .ns{color:var(--red);margin:8px 0 2px;font-size:15px}
+.o2 .wo{font-size:14px;line-height:1.45}
+.o2 .fm{font-size:28px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.o2 .fm button{font:inherit;color:inherit;padding:0 4px;border-radius:8px;border-bottom:3px solid transparent}
+.o2 .fm button.on{border-bottom-color:var(--red);background:light-dark(#fbe6dc,#3a2620)}
+.o2 .fm .em{font-size:30px}
+.o2 .ln{font-size:15px;line-height:1.5}
+.o2 h4{color:var(--red);font-size:17px;margin:14px 0 4px}
+.o2 .why{font-size:15px;line-height:1.55;margin:0}
+.o2 .ex{display:block;text-align:left;margin-top:14px;padding:0}
+.o2 .ex .zh{font-size:26px;line-height:1.2}.o2 .ex .p{color:var(--red);font-size:16px}.o2 .ex .v{font-size:15px}
+.o2 .src{font-size:12px;color:var(--mute);margin-top:12px}
+@media(max-width:380px){.o2 .og{grid-template-columns:1fr}.o2 .ol{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -204,7 +222,7 @@ h2.sec{font-size:18px;margin:18px 0 8px}
 <script src="hanzi-writer.min.js"></script>
 <script>
 {
-const APP_VER='1.3.0';
+const APP_VER='1.3.1';
 const IS_APK=!!window.AndroidApp,IS_PWA=!!window.HVHT_PWA,NO_AI=IS_APK||IS_PWA;if(NO_AI)document.documentElement.classList.add('apk');if(IS_APK)document.documentElement.classList.add('native');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -542,19 +560,64 @@ function fallback(c){$('#hw').innerHTML=`<span class="fb zh">${esc(c)}</span>`;r
 let ORG=null;
 function loadOrg(){if(!ORG)ORG=fetch('origin.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{ORG=null;throw e});return ORG}
 const ORG_T={t:['Tượng hình','Vẽ lại hình sự vật'],y:['Hội ý','Ghép nghĩa các bộ phận'],h:['Hình thanh','Một phần chỉ nghĩa, một phần chỉ âm']};
-function orgHTML(c,o,G,d){
+function orgHTML(c,o,O,d,ex,cpy0){
+  const G=O.g,PY=O.py||{};
   let t=o.t;if(/^Chữ hình thanh/.test(o.v||''))t='h';
-  const T=ORG_T[t];
-  const cols={};const pal=['#0f7f5c','#e8590c','#2563eb','#9333ea','#c026d3'];
-  (o.c||[]).forEach((x,i)=>{cols[i]=x===o.p?'#e8590c':x===o.s?'#0f7f5c':pal[i%pal.length]});
-  const pic=d?`<svg class="pic" viewBox="0 0 1024 1024"><g transform="translate(0,900) scale(1,-1)">${d.strokes.map((p,i)=>{const k=o.m&&o.m[i];const col=t==='t'||!o.c||k==null||k==='-'?'var(--ink)':cols[+k]||'var(--ink)';return `<path d="${p}" fill="${col}"/>`}).join('')}</g></svg>`:`<span class="zh" style="font-size:64px;line-height:1">${esc(c)}</span>`;
-  const cp=x=>{const g=G[x]||[],own=byW.get(x);const gl=g[0]||(own?own.m.split(/[,;]/)[0]:'');const role=x===o.s?'gợi nghĩa':x===o.p?'gợi âm':'';const ci=(o.c||[]).indexOf(x);
-    return `<span class="cp"><span class="em">${esc(g[1]||'')}</span><span class="zh" style="color:${cols[ci]||'var(--ink)'}">${esc(x)}</span><small>${esc(gl)}${role?`<br><b>${role}</b>`:''}</small></span>`};
-  let eq='';
-  if(t==='t'&&o.e)eq=`<span class="cp"><span class="em" style="font-size:52px;min-height:60px">${esc(o.e)}</span><small>hình vẽ</small></span><span class="op">→</span>${pic}`;
-  else if(o.c&&o.c.length>1&&t!=='t')eq=o.c.map(cp).join('<span class="op">+</span>')+`<span class="op">=</span>${pic}`;
-  else eq=(o.e?`<span class="cp"><span class="em" style="font-size:52px;min-height:60px">${esc(o.e)}</span></span><span class="op">→</span>`:'')+pic;
-  return `<div class="org"><h3>Nguồn gốc & cách nhớ${T?`<span class="ty" title="${esc(T[1])}">${T[0]}</span>`:''}</h3><div class="eq">${eq}</div>${o.v?`<div class="tx">${esc(o.v)}</div>`:'<div class="tx" style="color:var(--mute)">Chưa có lời giải thích cho chữ này – hãy nhớ qua các bộ phận ở trên.</div>'}<div class="src">${T?esc(T[0]+': '+T[1].toLowerCase()+'. '):''}Theo Make Me a Hanzi; một số câu là mẹo để dễ nhớ.</div></div>`;
+  const ce=byW.get(c),cpy=ce?.p||cpy0||(O.g[c]&&O.g[c][2])||(O.py||{})[c]||'';
+  const comps=(o.c||[]).filter(x=>[...x].length===1);const okC=comps.length===(o.c||[]).length&&comps.length>1&&t!=='t';
+  const pyOf=x=>byW.get(x)?.p||(G[x]&&G[x][2])||PY[x]||'';
+  const gl=x=>{const g=G[x]&&G[x][0];if(g){const [hv,nv]=g.split(' – ');return {hv:hv?hv[0].toUpperCase()+hv.slice(1):'',nv:nv||''}}const w=byW.get(x);return {hv:'',nv:w?w.m.split(/[,;(]/)[0].trim():''}};
+  /* ô chữ: phần đang chọn đậm, phần còn lại mờ */
+  const pic=sel=>d?picSel(c,o,d,sel):`<span class="gr zh" style="display:flex;align-items:center;justify-content:center;font-size:72px">${esc(c)}</span>`;
+  /* thứ tự viết các phần */
+  let wo='';
+  if(okC&&o.m){
+    const first=comps.map((_,i)=>o.m.indexOf(String(i)));
+    const ord=comps.map((x,i)=>i).sort((a,b)=>first[a]-first[b]);
+    const P={'⿰':['bên trái','bên phải'],'⿱':['phía trên','phía dưới'],'⿲':['bên trái','ở giữa','bên phải'],'⿳':['trên cùng','ở giữa','dưới cùng'],'⿴':['khung ngoài','bên trong'],'⿵':['phần bao phía trên','bên trong'],'⿶':['phần bao phía dưới','bên trong'],'⿷':['phần bao bên trái','bên trong'],'⿸':['phần phía trên bên trái','phía dưới bên phải'],'⿹':['phần phía trên bên phải','phía dưới bên trái'],'⿺':['phần phía dưới bên trái','phía trên bên phải']}[o.d];
+    const split=comps.some((_,i)=>{const r=new RegExp(i+'[^'+i+']+'+i);return r.test(o.m)});
+    if(!P)wo='Các phần đan xen nhau, hãy viết theo thứ tự nét ở phía dưới.';
+    else if(split){const a=ord[0],b=ord[1];wo=`Viết ${comps[a]} ${P[a]} trước nhưng chừa nét cuối, viết ${comps[b]} ${P[b]}, rồi viết nét cuối của ${comps[a]}.`}
+    else if(ord.length===2)wo=`Viết ${comps[ord[0]]} ${P[ord[0]]} trước, ${comps[ord[1]]} ${P[ord[1]]} sau.`;
+    else wo=`Viết ${comps[ord[0]]} ${P[ord[0]]} trước, rồi ${ord.slice(1,-1).map(i=>comps[i]+' '+P[i]).join(', ')}, cuối cùng ${comps[ord[ord.length-1]]} ${P[ord[ord.length-1]]}.`;
+    if(P)wo+=' Thu gọn các phần cho cân trong ô.';
+  }else wo='Viết theo thứ tự nét ở phía dưới, nét trên trước, nét trái trước.';
+  /* công thức + giải thích từng phần */
+  let fm='',ln='';
+  if(okC){
+    fm=comps.map((x,i)=>`<button data-oc="${i}" class="zh ${i===0?'on':''}">${esc(x)}</button>`).join('<span>+</span>');
+    ln=comps.map(x=>{const g=gl(x),py=pyOf(x),role=x===o.s?'gợi nghĩa':x===o.p?'gợi âm':'';
+      return `<div><span class="zh">${esc(x)}</span>${py?` (${esc(py)})`:''}${g.hv?`, ${x===o.s?'bộ ':''}${esc(g.hv)}`:''}${g.nv?`: ${esc(g.nv)}`:''}${role?`, ${role}`:''}.</div>`}).join('');
+  }else if(o.e){fm=`<span class="em">${esc(o.e)}</span><span>→</span><span class="zh">${esc(c)}</span>`;ln='<div>Chữ vẽ lại hình dáng sự vật.</div>'}
+  /* vì sao có nghĩa này */
+  const auto=/gợi âm đọc( \([^)]*\))?$/.test(o.v||'');
+  let why='';
+  if(t==='h'&&o.s&&o.p){const sg=gl(o.s);why=`${c} là chữ hình thanh: phần ${o.s} gợi nghĩa${sg.nv?` liên quan đến “${sg.nv}”`:''}, phần ${o.p}${pyOf(o.p)?` (${pyOf(o.p)})`:''} gợi cách đọc${cpy?` gần giống ${cpy}`:''}.`+(auto?'':' '+o.v)}
+  else if(t==='y')why=`${c} là chữ hội ý, nghĩa ghép từ các phần: ${o.v}`;
+  else if(t==='t')why=`${c} là chữ tượng hình: ${o.v}`;
+  else why=o.v||'';
+  return `<div class="o2"><div class="oh"><span class="zh">${esc(c)}</span><b>${esc(cpy)}</b><span>${esc(ce?.m||(O.g[c]?O.g[c][0].split(' – ')[1]||'':''))}</span></div>
+  <div class="og"><div class="ol"><div id="ogp">${pic(okC?0:-1)}</div><div><div class="ns">${d?d.strokes.length+' nét':''}</div><div class="wo">${esc(wo)}</div></div></div>
+  <div class="or">${fm?`<div class="fm">${fm}</div>`:''}${ln?`<div class="ln">${ln}</div>`:''}${why?`<h4>Vì sao có nghĩa này?</h4><p class="why">${esc(why)}</p>`:''}
+  ${ex?`<button class="ex" data-open="${esc(ex.w)}"><div class="zh">${esc(ex.w)}</div><div class="p">${esc(ex.p)}</div><div class="v">${esc(ex.m)}</div></button>`:''}</div></div>
+  <div class="src">Theo Make Me a Hanzi; một số câu là mẹo để dễ nhớ.</div></div>`;
+}
+function orgBind(el,c,o,O,d,ex,py){
+  el.innerHTML=orgHTML(c,o,O,d,ex,py);
+  el.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{
+    el.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x===b));
+    if(d)el.querySelector('#ogp').innerHTML=picSel(c,o,d,+b.dataset.oc);
+  });
+}
+function picSel(c,o,d,sel){
+  if(!d)return '';
+  return `<svg class="gr" viewBox="0 0 1024 1024"><path d="M0 0L1024 1024M1024 0L0 1024M512 0V1024M0 512H1024" stroke="var(--line)" stroke-width="5"/><g transform="translate(0,900) scale(1,-1)">${d.strokes.map((p,i)=>{const k=o.m&&o.m[i];const on=sel<0||k==null||k==='-'||+k===sel;return `<path d="${p}" fill="${on?'var(--ink)':'var(--line)'}"/>`}).join('')}</g></svg>`;
+}
+function exFor(c,v){
+  if(v&&v.w!==c&&v.w.includes(c)&&byW.get(v.w))return byW.get(v.w);
+  const r=D.filter(x=>x.w!==c&&x.w.includes(c)&&[...x.w].length<=4);
+  r.sort((a,b)=>(a.l===7?1:a.l)-(b.l===7?1:b.l)||a.w.length-b.w.length);
+  return r[0]||null;
 }
 function tChar(wb,v,c,e,chars){
   const py=charPy(c,e,chars);
@@ -563,7 +626,7 @@ function tChar(wb,v,c,e,chars){
   <div id="org"></div><h2 class="sec">Thứ tự nét</h2><div class="fan" id="fan"><p class="note">Đang tải…</p></div>`;
   const sp=()=>speak(c);$('#spc').onclick=sp;$('#spc2').onclick=sp;
   const og=$('#org');
-  Promise.all([loadOrg(),loadData(c).catch(()=>null)]).then(([O,d])=>{const o=O.ch[c];if(o&&og.isConnected&&(o.v||o.c||o.e))og.innerHTML=orgHTML(c,o,O.g,d)}).catch(()=>{});
+  Promise.all([loadOrg(),loadData(c).catch(()=>null)]).then(([O,d])=>{const o=O.ch[c];if(o&&og.isConnected&&(o.v||o.c||o.e))orgBind(og,c,o,O,d,exFor(c,v),py)}).catch(()=>{});
   makeWriter(c,{showCharacter:false,showOutline:true}).then(wr=>{
     const run=()=>wr.animateCharacter();run();$('#ani').onclick=()=>{wr.hideCharacter();run()};
     return loadData(c).then(d=>{
