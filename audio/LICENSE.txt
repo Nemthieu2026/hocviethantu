@@ -1,0 +1,13 @@
+Giọng đọc (audio) / Audio recordings
+
+Các file ghi âm trong thư mục này được lấy từ dự án audio-cmn
+https://github.com/hugolpz/audio-cmn
+- Âm tiết (syllables): giọng Chen Wang
+- Từ HSK (words): giọng Yue Tan
+- Dự án: Hugo Lopez (PLIDAM, INALCO) và SWAC / Shtooka
+Giấy phép: Creative Commons Attribution-ShareAlike (CC BY-SA)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Đã chỉnh sửa: cắt khoảng lặng, chuyển sang MP3 mono 22 kHz 24 kbps
+và gộp thành các gói nhị phân (w*.bin, s*.bin) kèm bảng chỉ mục index.json.
+Các gói đã chỉnh sửa này được chia sẻ theo cùng giấy phép CC BY-SA.
